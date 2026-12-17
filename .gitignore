@@ -1,0 +1,35 @@
+# Secrets and credentials
+.env
+.env.*
+*.pfx
+*.p12
+*.pem
+*.key
+*password*
+*credential*
+*secret*
+*recovery*
+
+# Raw exports, backups and VM artifacts
+ITGate-FinalExport*/
+*.clixml
+*.sddl
+*.acl
+*.reg
+*.pol
+*.evtx
+*.wim
+*.vhd
+*.vhdx
+*.vmdk
+*.vmem
+*.vmss
+*.ova
+*.ovf
+*.iso
+*.zip
+*.7z
+*.rar
+WindowsImageBackup/
+Thumbs.db
+Desktop.ini

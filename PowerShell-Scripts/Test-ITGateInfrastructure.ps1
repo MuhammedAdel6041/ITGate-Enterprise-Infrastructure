@@ -1,0 +1,5 @@
+#requires -Version 5.1
+# Read-only validation probes. No remediation.
+[CmdletBinding()] param([string]$CompanyRootDN='OU=ITGate-Company,DC=itgate,DC=local')
+$checks=@();function Add-Check([string]$Name,[scriptblock]$Probe){try{$script:checks += [pscustomobject]@{Check=$Name;Result='PASS';Detail=(& $Probe|Out-String).Trim()}}catch{$script:checks += [pscustomobject]@{Check=$Name;Result='FAIL';Detail=$_.Exception.Message}}}
+Add-Check 'AD domain' {Get-ADDomain|Select DNSRoot,DomainMode};Add-Check 'FSMO' {netdom query fsmo};Add-Check 'DC health' {dcdiag /test:Advertising /test:SysVolCheck /test:NetLogons};Add-Check 'DHCP authorization' {Get-DhcpServerInDC};Add-Check 'DHCP scopes' {Get-DhcpServerv4Scope|Select ScopeId,Name,State,LeaseDuration};Add-Check 'DNS zones' {Get-DnsServerZone|Select ZoneName,IsDsIntegrated,DynamicUpdate};Add-Check 'Statistics' {& "$PSScriptRootGet-ProjectStatistics.ps1" -CompanyRoot $CompanyRootDN};Add-Check 'ABE' {Get-SmbShare -Name Sales,IT,HR,Finance,Managers,Public|Select Name,FolderEnumerationMode};Add-Check 'WDS service' {Get-Service WDSServer};Add-Check 'Tasks' {Get-ScheduledTask -TaskName 'ITGate-*'};$checks|Format-List

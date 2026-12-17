@@ -1,0 +1,7 @@
+#requires -Version 5.1
+# Reconstructed review-export pattern. Output is sensitive and must not be published without sanitization.
+[CmdletBinding()] param([Parameter(Mandatory)][string]$OutputRoot,[string]$CompanyRootDN='OU=ITGate-Company,DC=itgate,DC=local')
+Set-StrictMode -Version Latest; $ErrorActionPreference='Stop'; Import-Module ActiveDirectory,GroupPolicy,DhcpServer,DnsServer -ErrorAction Stop
+$root=Join-Path $OutputRoot "ITGate-ReviewExport-$(Get-Date -Format 'yyyy-MM-dd_HHmm')";foreach($f in 'ActiveDirectory','GPO','DNS','DHCP','FileServer','Security','WDS','ScheduledTasks','Network'){New-Item -ItemType Directory -Path (Join-Path $root $f) -Force|Out-Null}
+Get-ADDomain|Export-Clixml (Join-Path $root 'ActiveDirectoryDomain.xml');Get-ADForest|Export-Clixml (Join-Path $root 'ActiveDirectoryForest.xml');Get-ADUser -Filter * -SearchBase $CompanyRootDN -Properties Department,MemberOf,logonHours,AccountExpirationDate|Export-Clixml (Join-Path $root 'ActiveDirectoryUsers.xml');Get-ADGroup -Filter * -Properties Members|Export-Clixml (Join-Path $root 'ActiveDirectoryGroups.xml');Get-ADOrganizationalUnit -Filter *|Export-Clixml (Join-Path $root 'ActiveDirectoryOUs.xml');Get-GPOReport -All -ReportType Html -Path (Join-Path $root 'GPOAll-GPOs.html');Get-DnsServerZone|Export-Clixml (Join-Path $root 'DNSZones.xml');Get-DnsServerForwarder|Export-Clixml (Join-Path $root 'DNSForwarders.xml');Export-DhcpServer -File (Join-Path $root 'DHCPDHCP-Export.xml') -Leases -Force
+Write-Warning "Sensitive review export written to $root. Sanitize before sharing."
